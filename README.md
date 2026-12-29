@@ -1,5 +1,7 @@
 # Codex Project Router
 
+**简体中文** · [English](README.en.md)
+
 给经常切换项目、装了很多 Skills 的人准备的一套中文工作流。每个项目用一份 `PROJECT.md` 记录进度、约束和技能选择，配合只读的 `skill-router` 检查推荐结果。
 
 > “先审查 RTL，不要修复。”
