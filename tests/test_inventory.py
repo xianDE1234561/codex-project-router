@@ -111,6 +111,9 @@ class InventoryTests(unittest.TestCase):
             ("Review the PDF, then make slides only if I approve", ["pdf"]),
             ("不要用 pdf，核对 PDF 页码", []),
             ("Review the RTL without editing it", ["readable-verilog-review"]),
+            ("Review the RTL first. Don’t fix anything.", ["readable-verilog-review"]),
+            ("先查看实验报告，等我同意再帮我改写", ["paper-review"]),
+            ("帮忙看一下实验报告，先别改", ["paper-review"]),
             ("不要用 paper-review，帮我检查论文", []),
             ("只列出实验报告还缺什么", ["paper-review"]),
         ]:

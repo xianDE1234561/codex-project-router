@@ -134,6 +134,8 @@ def _positive(clause, context):
 def parse_intent(task):
     """Return active text, requested skill names, excluded names and the intent code."""
     explicit, excluded, context, positive = [], set(), [], []
+    # Normalize typographic apostrophes in contractions while retaining quoted names.
+    task = re.sub(r"(?<=[A-Za-z])[’‘](?=[A-Za-z])", "'", task)
     task, reason = _current(task.strip())
     if not task:
         return "", explicit, excluded, reason
@@ -157,7 +159,7 @@ def parse_intent(task):
     if context and not re.search(OBJECT + r"|pdf|ppt|word|excel|模板", text):
         if re.search(REVIEW + r"|看看有什么|有哪些|盘点|看下|看看|找错", text):
             text += " " + " ".join(context).lower()
-    if re.search(r"(?:只|仅|先)(?:看一?下|看看)(?:这份|这篇)?(?:实验报告|论文|报告)", text):
+    if re.search(r"(?:只|仅|先|帮忙|帮我|请)?(?:查看|看一?下|看看)(?:这份|这篇|我的)?(?:实验报告|论文|报告)", text):
         text = "检查 " + text
     if explicit:
         return text, explicit, excluded, reason
