@@ -19,7 +19,7 @@ description: 审核技能安装状态、排查误调用、按当前项目和交�
 & "$HOME/.codex/skills/skill-router/scripts/skill-router.ps1" -Action recommend -Task "用 ModelSim 验证 Verilog 状态机" -Explain
 ```
 
-用 `-Project` 指明主记录。路径或格式错误时检查诊断，避免丢失项目禁用项。按需用 doctor 核查失效引用、重复入口、策略冲突与相似描述。推荐理由用 `-Explain`，自动化解析用 `-Json`。支持中英文请求及模板，第四列可填逗号分隔的字面触发短语。
+用 `-Project` 指明主记录。路径或格式错误时检查诊断，避免丢失项目禁用项。doctor 默认显示警告和错误。加 `-Verbose` 查看同源链接、停用副本、插件来源和共享资料依赖。用 `-Live` 核实可用副本。遇到相对路径差异时，分别检查安装入口和真实目录，确认依赖后再处理。推荐理由用 `-Explain`，自动化解析用 `-Json`。支持中英文请求及模板，第四列可填逗号分隔的字面触发短语。
 
 list 逐项显示配置、实测和会话状态，recommend 只推荐可用候选。插件名含命名空间，按实际路径区分同名副本。用 `-Live` 查询本机 Codex 的 skills/list。可用 `-SessionPaths` 传入本轮完整可见清单的 SKILL.md 路径数组。缺少清单时会话状态为 unknown，直接与本轮清单核对。unlisted 只表示未列出。short-off 是旧短名称停用意图。conflict、unverified、停用和仅缓存的入口不参与推荐。配置停用却仍可见时，遵守停用意图并报告差异。
 

@@ -58,7 +58,7 @@ python -B -X utf8 skills/skill-router/scripts/router.py recommend --root skills 
 
 ```bash
 python -B -X utf8 skills/skill-router/scripts/router.py list
-python -B -X utf8 skills/skill-router/scripts/router.py doctor --project examples/PROJECT.md
+python -B -X utf8 skills/skill-router/scripts/router.py doctor --verbose --project examples/PROJECT.md
 python -B -X utf8 skills/skill-router/scripts/router.py recommend --project examples/PROJECT.md --task "核对讲义页码" --explain --json
 ```
 
@@ -66,7 +66,7 @@ PowerShell 也支持这些操作。
 
 ```powershell
 & ./skills/skill-router/scripts/skill-router.ps1 -Action list
-& ./skills/skill-router/scripts/skill-router.ps1 -Action doctor -Project ./examples/PROJECT.md -Json
+& ./skills/skill-router/scripts/skill-router.ps1 -Action doctor -Verbose -Project ./examples/PROJECT.md -Json
 & ./skills/skill-router/scripts/skill-router.ps1 -Action recommend -Project ./examples/PROJECT.md -Task '为什么上次用了 $course-lab-report？' -Explain
 ```
 
@@ -74,6 +74,18 @@ PowerShell 也支持这些操作。
 - `doctor --json` 输出 `project`、`checked` 和 `findings`。有错误时退出码为 1，只有警告时为 0。
 - `recommend --explain` 说明推荐或排除的理由。加上 `--json` 可查看 `recommendations`、`intent`、`project`、`reasons` 和 `excluded`。复杂否定和多目标请求可能误判。结果仅供参考，实际调用由当前会话决定。
 - 安装 Codex CLI 后可用 `list --live` 或 `doctor --live` 查询本机清单。插件缓存、CLI 与当前会话的可见技能可能不同。未列出仅表示该清单没有此项。
+
+## 如何看诊断结果
+
+默认只显示警告和错误。用 `doctor --verbose`（PowerShell 用 `-Action doctor -Verbose`）查看信息项及依赖路径。加 `--live` 可区分本机 CLI 列出的插件副本和其他缓存。JSON 遵循同样的过滤规则，完整清单保留各个入口。
+
+| 级别 | 常见情况 |
+| --- | --- |
+| 信息 | 同状态的多个入口指向同一文件、内容相同且全部停用的副本、同一插件技能至多一个副本可用 |
+| 警告 | 同名技能竞争、已停用副本出现内容差异、未知目录缺少说明、链接路径与实际目录的引用结果不同 |
+| 错误 | 可用技能依赖的本地文件缺失、技能说明格式错误、实际清单和停用设置冲突 |
+
+检查范围包括 `SKILL.md` 的相对 Markdown 文件链接，以及 `../shared/references/guide.md` 等行内参考路径。跳过围栏代码示例、网址和系统指南的行内示例。仅含 `references/` 的同级目录有真实文件被引用时，会识别为共享资料。详细结果可能包含本机路径。
 
 ## 配置技能与触发短语
 
@@ -89,7 +101,7 @@ PowerShell 也支持这些操作。
 
 ## 升级与回退
 
-升级到 v2.0.0 前备份个人技能目录、规则和项目记录。更新仓库后重新安装依赖，整体替换已安装的 `skill-router` 目录，新版脚本会导入同目录的模块。逐项目把当前状态移到开头，保留原有三列表格，按需添加触发短语。用 `doctor` 检查配置，再用 `recommend --explain` 复核常用请求。
+升级到 v2.1.0 前备份个人技能目录、规则和项目记录。更新仓库后重新安装依赖，整体替换已安装的 `skill-router` 目录，新版脚本会导入同目录的模块。逐项目把当前状态移到开头，保留原有三列表格，按需添加触发短语。用 `doctor` 检查配置，再用 `recommend --explain` 复核常用请求。
 
 回退时恢复备份中的技能目录和规则。先保存升级后的进度，再将新增记录合并回旧格式。版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 

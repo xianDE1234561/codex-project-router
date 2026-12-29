@@ -6,7 +6,8 @@ param(
     [switch]$Live,
     [switch]$Json,
     [string[]]$SessionPaths = @(),
-    [switch]$Explain
+    [switch]$Explain,
+    [switch]$Verbose
 )
 $ErrorActionPreference = "Stop"
 $arguments = @("-B", "-X", "utf8", (Join-Path $PSScriptRoot 'router.py'), $Action)
@@ -17,5 +18,6 @@ foreach ($item in $SessionPaths) { $arguments += @('--visible-path', $item) }
 if ($Live) { $arguments += '--live' }
 if ($Json) { $arguments += '--json' }
 if ($Explain) { $arguments += '--explain' }
+if ($Verbose) { $arguments += '--verbose' }
 & python @arguments
 exit $LASTEXITCODE

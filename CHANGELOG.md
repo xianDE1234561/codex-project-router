@@ -1,5 +1,13 @@
 # Changelog / 更新记录
 
+## v2.1.0
+
+- `doctor` now groups aliases, identical disabled copies and plugin caches. Use `--verbose` or PowerShell `-Verbose` to include informational findings in text or JSON.
+- Local reference checks distinguish shared documentation from incomplete skills, flag missing files, and identify link-dependent paths. The inventory and recommendation commands retain their existing interfaces.
+- Replace the installed `skill-router` directory as a unit. The project record format is unchanged.
+
+诊断默认显示警告与错误。详细模式提供重复副本、插件来源与依赖路径。新增共享资料、文件缺失和目录链接差异检查。升级时整体替换技能目录，沿用已有项目记录。
+
 ## v2.0.0
 
 - Resume from the current status in one project record. Added English templates and a worked example.

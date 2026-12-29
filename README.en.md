@@ -58,7 +58,7 @@ To install the personal skill, copy the entire [skills/skill-router](skills/skil
 
 ```bash
 python -B -X utf8 skills/skill-router/scripts/router.py list
-python -B -X utf8 skills/skill-router/scripts/router.py doctor --project examples/PROJECT.en.md
+python -B -X utf8 skills/skill-router/scripts/router.py doctor --verbose --project examples/PROJECT.en.md
 python -B -X utf8 skills/skill-router/scripts/router.py recommend --project examples/PROJECT.en.md --task "Check handout pages" --explain --json
 ```
 
@@ -66,7 +66,7 @@ The PowerShell wrapper supports the same operations.
 
 ```powershell
 & ./skills/skill-router/scripts/skill-router.ps1 -Action list
-& ./skills/skill-router/scripts/skill-router.ps1 -Action doctor -Project ./examples/PROJECT.en.md -Json
+& ./skills/skill-router/scripts/skill-router.ps1 -Action doctor -Verbose -Project ./examples/PROJECT.en.md -Json
 & ./skills/skill-router/scripts/skill-router.ps1 -Action recommend -Project ./examples/PROJECT.en.md -Task 'Why did you use $course-lab-report last time?' -Explain
 ```
 
@@ -74,6 +74,18 @@ The PowerShell wrapper supports the same operations.
 - `doctor --json` returns `project`, `checked`, and `findings`. Errors produce exit code 1. Warnings alone produce exit code 0.
 - `recommend --explain` gives reasons for recommendations and exclusions. Add `--json` for `recommendations`, `intent`, `project`, `reasons`, and `excluded`. The router uses heuristics. Complex negations and requests with multiple goals can lead to errors. Recommendations are advisory.
 - With the Codex CLI installed, use `list --live` or `doctor --live` to query the local inventory. The plugin cache, CLI, and current session may show different skills. A missing entry only tells you it is absent from that inventory.
+
+## Reading diagnostics
+
+`doctor` shows warnings and errors. Add `--verbose` (PowerShell `-Verbose`) to see informational findings, including resolved dependencies. Combine it with `--live` to distinguish the plugin copy reported by your CLI from other cached copies. The same filters apply to JSON. The inventory still includes each path for inspection.
+
+| Finding | Meaning |
+| --- | --- |
+| Info | Multiple paths to one file with matching status, identical disabled copies, or at most one active copy of the same cached plugin skill |
+| Warning | Competing skill names, differing disabled copies, an unexplained missing manifest, or a reference that changes when accessed through a link |
+| Error | A missing local file used by an active skill, an invalid skill manifest, or a conflicting live status |
+
+The check reads relative Markdown file links in `SKILL.md` and literal inline paths such as `../shared/references/guide.md`. It skips fenced examples, URLs and inline examples in system guides. A sibling directory containing only `references/` counts as shared documentation when a skill points to an existing file there. Paths and filenames can appear in verbose output.
 
 ## Configure skills and triggers
 
@@ -89,7 +101,7 @@ The optional fourth column accepts one or more literal phrases separated by ASCI
 
 ## Upgrade and rollback
 
-Before upgrading to v2.0.0, back up your personal skill directory, instructions, and project records. Update the checkout and reinstall dependencies. Replace the entire installed `skill-router` directory because the new CLI imports modules from the same folder. Move each project's current status to the top. Keep existing three-column tables and add triggers as needed. Run `doctor` and check familiar requests with `recommend --explain`.
+Before upgrading to v2.1.0, back up your personal skill directory, instructions, and project records. Update the checkout and reinstall dependencies. Replace the entire installed `skill-router` directory because the new CLI imports modules from the same folder. Move each project's current status to the top. Keep existing three-column tables and add triggers as needed. Run `doctor` and check familiar requests with `recommend --explain`.
 
 To roll back, restore the backed-up skill directory and instructions. Save any new progress before merging it into the earlier record format. See the [changelog](CHANGELOG.md) for release details.
 

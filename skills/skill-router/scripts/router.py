@@ -128,7 +128,7 @@ def refresh(entries):
     if not exe:
         raise SystemExit("Codex executable unavailable")
     messages = [
-        dict(id=1, method="initialize", params={"clientInfo": {"name": "skill-router", "version": "2.0.0"}}),
+        dict(id=1, method="initialize", params={"clientInfo": {"name": "skill-router", "version": "2.1.0"}}),
         dict(method="initialized", params={}),
         dict(id=2, method="skills/list", params={"cwds": [str(Path.cwd())], "forceReload": True}),
     ]
@@ -331,7 +331,10 @@ def main():
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--explain", action="store_true")
     parser.add_argument("--visible-path", action="append")
+    parser.add_argument("--verbose", action="store_true", help="Include informational doctor findings")
     args = parser.parse_args()
+    if args.verbose and args.action != "doctor":
+        parser.error("--verbose requires doctor")
     if args.action == "recommend" and not args.task.strip():
         parser.error("Provide --task")
     if args.explain and args.action != "recommend":
@@ -352,6 +355,8 @@ def main():
     if args.action == "doctor":
         roots = args.root or [root for root, _ in skill_roots() if root.is_dir()]
         findings = diagnose(entries, rules, roots)
+        if not args.verbose:
+            findings = [item for item in findings if item["severity"] != "info"]
         if args.json:
             print(json.dumps(dict(project=rules["path"], checked=len(entries), findings=findings),
                              ensure_ascii=False))
