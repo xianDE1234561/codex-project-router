@@ -49,6 +49,7 @@ ENTRIES = ([entry(key, "auto") for key in AUTO]
 class RouterTests(unittest.TestCase):
     def test_examples(self):
         cases = json.loads(Path(__file__).with_name("cases.json").read_text("utf-8"))
+        cases.extend(json.loads(Path(__file__).with_name("intent_cases.json").read_text("utf-8")))
         rules = {}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "PROJECT.md"

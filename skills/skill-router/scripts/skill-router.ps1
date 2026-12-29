@@ -1,11 +1,12 @@
 param(
-    [ValidateSet("list", "recommend")][string]$Action = "recommend",
+    [ValidateSet("list", "recommend", "doctor")][string]$Action = "recommend",
     [string]$Task = "",
     [string]$Project = "",
     [string[]]$Roots = @(),
     [switch]$Live,
     [switch]$Json,
-    [string[]]$SessionPaths = @()
+    [string[]]$SessionPaths = @(),
+    [switch]$Explain
 )
 $ErrorActionPreference = "Stop"
 $arguments = @("-B", "-X", "utf8", (Join-Path $PSScriptRoot 'router.py'), $Action)
@@ -15,5 +16,6 @@ foreach ($root in $Roots) { $arguments += @('--root', $root) }
 foreach ($item in $SessionPaths) { $arguments += @('--visible-path', $item) }
 if ($Live) { $arguments += '--live' }
 if ($Json) { $arguments += '--json' }
+if ($Explain) { $arguments += '--explain' }
 & python @arguments
 exit $LASTEXITCODE

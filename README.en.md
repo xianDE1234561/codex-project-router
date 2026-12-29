@@ -2,77 +2,105 @@
 
 [简体中文](README.md) · **English**
 
-If you switch between projects and have many Codex skills installed, this workflow helps you pick up where you left off. Keep one `PROJECT.md` per project to track progress, constraints, and skill choices. Use the read-only `skill-router` to see which skills fit the current task.
+Keep one `PROJECT.md` per project to track progress, constraints, and skill choices. When you switch projects or resume a session, start where you left off. The optional read-only `skill-router` handles common English and Chinese requests, explains recommendations, and checks your configuration.
 
-The workflow and routing rules are designed for Chinese prompts. The examples below show the original prompts alongside their English translations.
-
-> 先审查 RTL，不要修复。
->
 > “Review the RTL first. Don’t fix anything.”
 >
 > When both review and editing skills are available, the router recommends only `readable-verilog-review`.
-
-> 为什么上次用了 $course-lab-report？
 >
 > “Why did you use $course-lab-report last time?”
 >
-> The user is asking about a past decision. The router returns no recommendation.
+> The question asks about a past decision, so the router returns no recommendation.
 
-## Choose what you need
+## Installation and setup
 
 | File | Purpose | How to use it |
 | --- | --- | --- |
-| [AGENTS.md instructions](templates/AGENTS.md) | Define task scope, skill selection, and when to update the project record | Merge the relevant sections into your existing project or personal instructions |
-| [PROJECT.md template](templates/PROJECT.md) | Track goals, progress, evidence, and next steps | Place it in the project root or reuse your existing project record |
-| [Worked example](examples/PROJECT.md) | Show how a course project defines its deliverables | See when to use each skill, what has been verified, and what remains open |
-| [skill-router](skills/skill-router/SKILL.md) | Inspect skill status and find candidates for a task | Run it independently when you need a recommendation |
+| [AGENTS.en.md](templates/AGENTS.en.md) | Define task scope, skill selection, and when to update the record | Copy as `AGENTS.md` or merge relevant sections into your instructions |
+| [PROJECT.en.md](templates/PROJECT.en.md) | Track current status, skills, and key decisions | Copy as `PROJECT.md` in the project root or reuse the existing record |
+| [Worked example](examples/PROJECT.en.md) | Prepare a classroom presentation from a handout | See when to use each skill, what has been verified, and what needs approval |
+| [skill-router](skills/skill-router/SKILL.md) | List skills, diagnose configuration issues, and recommend candidates | Run independently as needed |
 
-The templates and worked example are in Chinese. You can use the two Markdown templates without installing Python. Review the templates before merging them into your existing files.
+The Markdown templates work without Python. If you already have instructions or a project record, review the templates and merge the relevant sections. Chinese versions are available for [AGENTS.md](templates/AGENTS.md), [PROJECT.md](templates/PROJECT.md), and the [worked example](examples/PROJECT.md).
 
-## Pick up where you left off
+## Resume project work
 
-1. **Set up the project.** Agree on core skills, when to use optional skills, and which skills to exclude. Leave any category empty if it has no suitable skills.
-2. **Resume work.** Read the project record and check the current files before continuing. You can ask “读一下 PROJECT.md，先告诉我上次哪里没验证” (“Read PROJECT.md and tell me what still needs verification”).
-3. **Match the checks to the task.** Keep the original files intact for review-only requests. Apply one-off preferences to the current task. When the user points out a problem, identify the cause and check other work affected by it.
-4. **Update the record at the end of each stage.** Summarize changes, verification results, and open questions. Condense older entries and omit full chat transcripts, command logs, and private information.
+```mermaid
+flowchart TD
+    A[Start or resume a project] --> B[Read current status and skill settings]
+    B --> C{Need earlier decisions or evidence?}
+    C -->|Yes| D[Check relevant history and files]
+    D --> E[Work on the current request]
+    C -->|No| E
+    E --> F[Update the record at the next milestone]
+```
 
-The instructions guide the assistant to read the project record. The script reads only the skill settings under `## Skills 配置`. It leaves progress updates to the assistant and has no effect on the model’s context window.
+- When setting up a project, confirm core skills, conditions for optional skills, and exclusions together. Leave unused categories empty.
+- After an interruption, a new session, or context compaction, check the goal, stage, stopping point, unverified work, next step, and pending decisions. Try “Read PROJECT.md and tell me what still needs verification.”
+- At each milestone, record results and evidence. Consolidate duplicates, condense outdated history, and remove temporary requirements when they expire. Skip updates for read-only reviews, one-off requests, and tasks that restrict writes.
+
+`AGENTS.md` guides the assistant in reading and updating the record. The router parses only the skill settings. The record helps restore project context within the model’s existing context window.
 
 ## Run the read-only router
 
-You need Python 3.11 or later and PyYAML. Run these commands from the repository root, preferably in a virtual environment.
+Use Python 3.11 or later and PyYAML. Run these commands from the repository root, preferably in a virtual environment.
 
 ```bash
 git clone https://github.com/xianDE1234561/codex-project-router.git
 cd codex-project-router
 python -m pip install -r requirements.txt
-python -B -X utf8 skills/skill-router/scripts/router.py recommend --root skills --project examples/PROJECT.md --task "盘点技能"
+python -B -X utf8 skills/skill-router/scripts/router.py recommend --root skills --project examples/PROJECT.en.md --task "List installed skills"
 ```
 
-The prompt means “List the installed skills.” Unless your settings disable it, the last command should return the repository’s `skill-router`. Omit `--root skills` to inspect your local environment. By default, the router searches the working directory and then its parents for the nearest `PROJECT.md`. Use `--project` to specify a different file.
+Unless disabled in your settings, the last command should return the repository’s `skill-router`. Omit `--root skills` to inspect your local environment. The router searches the working directory and its parents for the nearest `PROJECT.md`. Use `--project` for another file. A missing or invalid record supplied explicitly causes an error.
 
-To install the router as a personal skill, copy the entire [skills/skill-router](skills/skill-router/) directory to your personal skills directory, for example `~/.codex/skills/skill-router/`. If that directory already exists, compare the versions and keep a backup. The other skills in the examples require separate installation.
+To install the personal skill, copy the entire [skills/skill-router](skills/skill-router/) directory to `~/.codex/skills/skill-router/`. If the directory exists, compare the versions and back it up first. The other example skills require separate installation. With `--root skills`, `doctor` reports missing references to `pdf`, `Presentations`, and `pages:write-page` in the example.
 
-In PowerShell, you can list skills and try the question about a previous skill choice.
+```bash
+python -B -X utf8 skills/skill-router/scripts/router.py list
+python -B -X utf8 skills/skill-router/scripts/router.py doctor --project examples/PROJECT.en.md
+python -B -X utf8 skills/skill-router/scripts/router.py recommend --project examples/PROJECT.en.md --task "Check handout pages" --explain --json
+```
+
+The PowerShell wrapper supports the same operations.
 
 ```powershell
 & ./skills/skill-router/scripts/skill-router.ps1 -Action list
-& ./skills/skill-router/scripts/skill-router.ps1 -Action recommend -Project ./examples/PROJECT.md -Task '为什么上次用了 $course-lab-report？'
+& ./skills/skill-router/scripts/skill-router.ps1 -Action doctor -Project ./examples/PROJECT.en.md -Json
+& ./skills/skill-router/scripts/skill-router.ps1 -Action recommend -Project ./examples/PROJECT.en.md -Task 'Why did you use $course-lab-report last time?' -Explain
 ```
 
-## Interpret the recommendations
+- `list` shows skill status. `doctor` checks for duplicate names, similar descriptions, broken references, conflicts between manual invocation and automatic triggers, missing files, and inventory discrepancies.
+- `doctor --json` returns `project`, `checked`, and `findings`. Errors produce exit code 1. Warnings alone produce exit code 0.
+- `recommend --explain` gives reasons for recommendations and exclusions. Add `--json` for `recommendations`, `intent`, `project`, `reasons`, and `excluded`. The router uses heuristics. Complex negations and requests with multiple goals can lead to errors. Recommendations are advisory.
+- With the Codex CLI installed, use `list --live` or `doctor --live` to query the local inventory. The plugin cache, CLI, and current session may show different skills. A missing entry only tells you it is absent from that inventory.
 
-- **Explicit requests.** The router distinguishes requests to use a skill from mentions, quotations, and examples. Manual skills require an explicit request. Global and project exclusions take precedence.
-- **Project settings.** Use one row per skill and match the spelling and capitalization in the inventory. Core and optional skills affect ranking. The router has specific matching rules for video editing, bilingual learning, research ideas, and FPGA work. Adding a row alone does not create a new matching rule.
-- **Scope.** The router uses heuristics for Chinese prompts. Complex negations and requests with multiple goals can lead to errors. Recommendations are advisory. They cannot enforce permissions or guarantee which skills a session will use.
-- **Live status.** Run `list --live` with the Codex CLI installed to query its skill inventory. The plugin cache, CLI inventory, and skills visible in the current conversation can differ. A missing entry alone does not establish that a skill is disabled.
+## Configure skills and triggers
 
-## Tests and data handling
+Use `## Skills Configuration` or `## Skills 配置`. The categories are `Core`, `On demand`, `Disabled`, and `Special requirements`. Their Chinese equivalents are 核心, 按需, 项目禁用, and 特殊要求. Match the names and capitalization in the inventory, including plugin namespaces.
+
+| Category | Skill | When to use it | Triggers |
+| --- | --- | --- | --- |
+| On demand | `pdf` | Check page numbers in the handout | check handout pages, verify handout pages |
+
+Use one row per skill. Multiple skills in a legacy row share its condition by default. The router also recognizes explicitly ordered Chinese descriptions such as “前者……，后者……”. Core and on-demand settings affect ranking. The router has dedicated rules for video editing, bilingual study, research ideas, and FPGA tasks.
+
+The optional fourth column accepts one or more literal phrases separated by ASCII or Chinese commas. Here, “Please check handout pages” can trigger `pdf`. The router distinguishes affirmative requests from mentions, quotations, examples, questions, and negations. Global and project exclusions and explicit opt-outs take precedence. Manual skills still require an explicit request.
+
+## Upgrade and rollback
+
+Before upgrading to v2.0.0, back up your personal skill directory, instructions, and project records. Update the checkout and reinstall dependencies. Replace the entire installed `skill-router` directory because the new CLI imports modules from the same folder. Move each project's current status to the top. Keep existing three-column tables and add triggers as needed. Run `doctor` and check familiar requests with `recommend --explain`.
+
+To roll back, restore the backed-up skill directory and instructions. Save any new progress before merging it into the earlier record format. See the [changelog](CHANGELOG.md) for release details.
+
+## Tests and privacy
 
 ```bash
 python -B -X utf8 -m unittest discover -s tests -v
 ```
 
-The [138 Chinese test cases](tests/cases.json) cover routine requests, negation, manual invocation, and differences between projects. The tests use a simulated inventory and temporary project files. They also check project exclusions and unavailable skills. You can run them without signing in to Codex.
+The [138 Chinese regression cases](tests/cases.json) cover routine requests, negation, manual invocation, and project differences. Additional tests cover English and Chinese intent, configuration parsing, and error handling. Tests use simulated inventories and temporary project files without signing in to Codex. [GitHub Actions](.github/workflows/ci.yml) runs the suite on Python 3.11 and 3.13.
 
-By default, the script reads local settings, skill descriptions, policies, and the project record. It runs no candidate skills, changes no settings, and sends no tasks to external services. The optional `--live` flag starts a local Codex service whose network activity depends on the client. Installing dependencies requires access to your configured package source. Check inventory and JSON output for local paths before sharing them.
+By default, the script reads local settings, skill descriptions, policies, and the project record. It runs no candidate skills, changes no settings, and sends no tasks to external services. The optional `--live` flag starts a local Codex service whose network activity depends on the client. Installing dependencies contacts the configured package source. Check inventory, explanations, and JSON output for local paths and project details before sharing.
+
+Licensed under the [MIT License](LICENSE).
